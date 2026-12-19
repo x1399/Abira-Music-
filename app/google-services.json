@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "280579493175",
+    "project_id": "abira-music",
+    "storage_bucket": "abira-music.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:280579493175:android:d4fc7be1548b0d80fb5eb2",
+        "android_client_info": {
+          "package_name": "com.abira.music"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCacpJao_BtGpHA-LDuIPZiJ1-bE-vrViI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
