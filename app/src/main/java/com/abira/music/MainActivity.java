@@ -65,64 +65,129 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    private int dp(float value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
     private void buildScreen() {
+        ScrollView outer = new ScrollView(this);
+        outer.setFillViewport(true);
+        outer.setBackgroundColor(black);
+
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(22, 22, 22, 16);
+        page.setPadding(dp(18), dp(18), dp(18), dp(22));
         page.setBackgroundResource(R.drawable.music_background);
+        outer.addView(page);
 
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.music_logo);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams logoParams =
-                new LinearLayout.LayoutParams(110, 110);
+                new LinearLayout.LayoutParams(dp(105), dp(105));
         logoParams.gravity = Gravity.CENTER;
+        logoParams.bottomMargin = dp(8);
         page.addView(logo, logoParams);
 
-        page.addView(label("عابرة ميوزك", 28), new LinearLayout.LayoutParams(-1, 58));
-        page.addView(label("ABIRA MUSIC  •  مكتبة موسيقية مشتركة", 13), new LinearLayout.LayoutParams(-1, 34));
+        TextView heading = label("عابرة ميوزك", 27);
+        page.addView(heading, new LinearLayout.LayoutParams(-1, dp(48)));
+
+        TextView subtitle = label("ABIRA MUSIC", 13);
+        page.addView(subtitle, new LinearLayout.LayoutParams(-1, dp(30)));
 
         Button choose = new Button(this);
-        choose.setText("＋  اختيار أغنية من الهاتف");
+        choose.setText("اختيار أغنية من الهاتف");
+        choose.setAllCaps(false);
         styleGoldButton(choose);
-        page.addView(choose, new LinearLayout.LayoutParams(-1, 54));
+        addSpace(page, 8);
+        page.addView(choose, new LinearLayout.LayoutParams(-1, dp(52)));
         choose.setOnClickListener(v -> pickAudio());
 
-        status = label("سجّل الاتصال لعرض الأغاني المشتركة", 13);
-        page.addView(status, new LinearLayout.LayoutParams(-1, 46));
+        status = label("جارٍ الاتصال بالمكتبة المشتركة...", 13);
+        page.addView(status, new LinearLayout.LayoutParams(-1, dp(54)));
 
         uploadButton = new Button(this);
         uploadButton.setText("رفع الأغنية ومشاركتها");
+        uploadButton.setAllCaps(false);
         styleGoldButton(uploadButton);
         uploadButton.setEnabled(false);
-        page.addView(uploadButton, new LinearLayout.LayoutParams(-1, 54));
+        page.addView(uploadButton, new LinearLayout.LayoutParams(-1, dp(52)));
         uploadButton.setOnClickListener(v -> uploadSelectedSong());
 
         nowPlaying = label("اختر أغنية للاستماع", 15);
-        page.addView(nowPlaying, new LinearLayout.LayoutParams(-1, 52));
+        nowPlaying.setBackgroundColor(Color.rgb(25, 22, 19));
+        LinearLayout.LayoutParams playingParams =
+                new LinearLayout.LayoutParams(-1, dp(58));
+        playingParams.topMargin = dp(16);
+        page.addView(nowPlaying, playingParams);
 
         LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setGravity(Gravity.CENTER);
-        Button stop = new Button(this); stop.setText("إيقاف");
-        Button refresh = new Button(this); refresh.setText("تحديث المكتبة");
-        styleDarkButton(stop); styleDarkButton(refresh);
-        actions.addView(stop, new LinearLayout.LayoutParams(0, 48, 1));
-        actions.addView(refresh, new LinearLayout.LayoutParams(0, 48, 1));
-        page.addView(actions);
-        stop.setOnClickListener(v -> { if (player != null) { player.pause(); player.seekTo(0); } });
+        LinearLayout.LayoutParams actionsParams =
+                new LinearLayout.LayoutParams(-1, dp(50));
+        actionsParams.topMargin = dp(10);
+        page.addView(actions, actionsParams);
+
+        Button pause = new Button(this);
+        pause.setText("إيقاف مؤقت");
+        pause.setAllCaps(false);
+        styleDarkButton(pause);
+
+        Button stop = new Button(this);
+        stop.setText("إيقاف");
+        stop.setAllCaps(false);
+        styleDarkButton(stop);
+
+        Button refresh = new Button(this);
+        refresh.setText("تحديث");
+        refresh.setAllCaps(false);
+        styleDarkButton(refresh);
+
+        LinearLayout.LayoutParams actionButtonParams =
+                new LinearLayout.LayoutParams(0, -1, 1);
+        actionButtonParams.setMargins(dp(3), 0, dp(3), 0);
+        actions.addView(pause, actionButtonParams);
+        actions.addView(stop, actionButtonParams);
+        actions.addView(refresh, actionButtonParams);
+
+        pause.setOnClickListener(v -> {
+            if (player != null && player.isPlaying()) player.pause();
+        });
+        stop.setOnClickListener(v -> {
+            if (player != null) {
+                player.pause();
+                player.seekTo(0);
+                nowPlaying.setText("تم إيقاف التشغيل");
+            }
+        });
         refresh.setOnClickListener(v -> loadSharedSongs());
 
-        page.addView(label("الأغاني المشتركة", 20), new LinearLayout.LayoutParams(-1, 56));
-        ScrollView scroll = new ScrollView(this);
-        cloudList = new LinearLayout(this); cloudList.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(cloudList);
-        page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        TextView songsHeading = label("الأغاني المشتركة", 20);
+        LinearLayout.LayoutParams songsHeadingParams =
+                new LinearLayout.LayoutParams(-1, dp(55));
+        songsHeadingParams.topMargin = dp(12);
+        page.addView(songsHeading, songsHeadingParams);
+
+        cloudList = new LinearLayout(this);
+        cloudList.setOrientation(LinearLayout.VERTICAL);
+        page.addView(cloudList, new LinearLayout.LayoutParams(-1, -2));
 
         TextView foot = new TextView(this);
-        foot.setText("اختر أغنية ثم ارفعها لتصبح متاحة لجميع مستخدمي عابرة ميوزك. الحد الأقصى للملف 20 MB.");
-        foot.setTextColor(Color.LTGRAY); foot.setTextSize(11); foot.setGravity(Gravity.CENTER);
-        page.addView(foot);
-        setContentView(page);
+        foot.setText("اختر أغنية من هاتفك ثم شاركها مع مستخدمي عابرة ميوزك. الحد الأقصى 20 MB.");
+        foot.setTextColor(Color.LTGRAY);
+        foot.setTextSize(12);
+        foot.setGravity(Gravity.CENTER);
+        foot.setPadding(dp(8), dp(16), dp(8), dp(12));
+        page.addView(foot, new LinearLayout.LayoutParams(-1, -2));
+
+        setContentView(outer);
+    }
+
+    private void addSpace(LinearLayout parent, int heightDp) {
+        View space = new View(this);
+        parent.addView(space, new LinearLayout.LayoutParams(-1, dp(heightDp)));
     }
 
     private void styleGoldButton(Button b) {
@@ -277,7 +342,9 @@ public class MainActivity extends Activity {
         item.setTextColor(gold);
         item.setAllCaps(false);
         item.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(25,22,19)));
-        cloudList.addView(item, new LinearLayout.LayoutParams(-1, 64));
+        LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(-1, dp(68));
+        itemParams.bottomMargin = dp(8);
+        cloudList.addView(item, itemParams);
         item.setOnClickListener(v -> streamSong(title, path));
     }
 
